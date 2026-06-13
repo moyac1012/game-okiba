@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ゲームあそびば！</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@700&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #ffe066 0%, #ff8fd8 40%, #7ec8ff 100%);
+            font-family: 'Kaisei Decol', 'Hiragino Maru Gothic Pro', 'M PLUS Rounded 1c', sans-serif;
+            padding: 20px;
+        }
+
+        /* 空に浮かぶ雲のアニメーション */
+        .clouds {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+        .cloud {
+            position: absolute;
+            background: white;
+            border-radius: 50px;
+            opacity: 0.5;
+            animation: floatCloud linear infinite;
+        }
+        .cloud::before,
+        .cloud::after {
+            content: '';
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+        }
+        .cloud:nth-child(1) { width: 120px; height: 40px; top: 10%; animation-duration: 25s; animation-delay: 0s; }
+        .cloud:nth-child(1)::before { width: 60px; height: 60px; top: -30px; left: 15px; }
+        .cloud:nth-child(1)::after  { width: 40px; height: 40px; top: -20px; left: 60px; }
+        .cloud:nth-child(2) { width: 90px; height: 30px; top: 25%; animation-duration: 35s; animation-delay: -10s; }
+        .cloud:nth-child(2)::before { width: 45px; height: 45px; top: -22px; left: 10px; }
+        .cloud:nth-child(2)::after  { width: 30px; height: 30px; top: -15px; left: 45px; }
+        .cloud:nth-child(3) { width: 150px; height: 50px; top: 60%; animation-duration: 20s; animation-delay: -5s; }
+        .cloud:nth-child(3)::before { width: 70px; height: 70px; top: -35px; left: 20px; }
+        .cloud:nth-child(3)::after  { width: 50px; height: 50px; top: -25px; left: 80px; }
+        @keyframes floatCloud {
+            from { transform: translateX(-200px); }
+            to   { transform: translateX(110vw); }
+        }
+
+        .wrapper {
+            position: relative;
+            z-index: 1;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* タイトル */
+        .site-title {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .site-title h1 {
+            font-size: clamp(2.4rem, 8vw, 4rem);
+            color: #fff;
+            text-shadow:
+                3px 3px 0 #ff69b4,
+                6px 6px 0 #ff4500,
+                0 0 20px rgba(255,255,255,0.6);
+            letter-spacing: 4px;
+        }
+        .site-title .subtitle {
+            font-size: 1.1rem;
+            color: #fff;
+            text-shadow: 1px 1px 4px rgba(0,0,0,0.3);
+            margin-top: 6px;
+        }
+
+        /* キャラクターマスコット */
+        .mascot {
+            font-size: 5rem;
+            display: block;
+            text-align: center;
+            margin: 10px 0;
+            animation: bounce 1.2s ease-in-out infinite;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50%       { transform: translateY(-14px); }
+        }
+
+        /* ゲームカード一覧 */
+        .games-section h2 {
+            text-align: center;
+            font-size: 1.6rem;
+            color: #fff;
+            text-shadow: 2px 2px 0 #ff69b4;
+            margin: 24px 0 16px;
+        }
+
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 20px;
+        }
+
+        .game-card {
+            background: #fff;
+            border-radius: 24px;
+            padding: 24px 20px 20px;
+            text-align: center;
+            text-decoration: none;
+            color: inherit;
+            box-shadow: 0 8px 0 #ffb347, 0 12px 20px rgba(0,0,0,0.15);
+            transition: transform 0.12s, box-shadow 0.12s;
+            display: block;
+            border: 3px solid #ffb347;
+        }
+        .game-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 14px 0 #ff8c00, 0 18px 30px rgba(0,0,0,0.2);
+        }
+        .game-card:active {
+            transform: translateY(4px);
+            box-shadow: 0 4px 0 #ffb347, 0 6px 10px rgba(0,0,0,0.15);
+        }
+
+        .game-card .icon {
+            font-size: 3.5rem;
+            display: block;
+            margin-bottom: 10px;
+        }
+        .game-card .game-name {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 6px;
+        }
+        .game-card .game-desc {
+            font-size: 0.82rem;
+            color: #888;
+            line-height: 1.5;
+        }
+
+        /* 色バリエーション */
+        .game-card:nth-child(2n)   { border-color: #7ec8ff; box-shadow: 0 8px 0 #4aabf0, 0 12px 20px rgba(0,0,0,0.15); }
+        .game-card:nth-child(2n):hover   { box-shadow: 0 14px 0 #1e8fd5, 0 18px 30px rgba(0,0,0,0.2); }
+        .game-card:nth-child(2n):active  { box-shadow: 0 4px 0 #4aabf0, 0 6px 10px rgba(0,0,0,0.15); }
+        .game-card:nth-child(3n)   { border-color: #b58fff; box-shadow: 0 8px 0 #9060e0, 0 12px 20px rgba(0,0,0,0.15); }
+        .game-card:nth-child(3n):hover   { box-shadow: 0 14px 0 #6b3ac7, 0 18px 30px rgba(0,0,0,0.2); }
+        .game-card:nth-child(3n):active  { box-shadow: 0 4px 0 #9060e0, 0 6px 10px rgba(0,0,0,0.15); }
+
+        /* フッター */
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: rgba(255,255,255,0.8);
+            font-size: 0.85rem;
+        }
+
+        /* お星さまのキラキラ */
+        .stars {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .star {
+            position: absolute;
+            border-radius: 50%;
+            background: #fff;
+            animation: twinkle ease-in-out infinite;
+        }
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.15; transform: scale(1); }
+            50%       { opacity: 0.7;  transform: scale(1.4); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 背景装飾 -->
+    <div class="clouds">
+        <div class="cloud"></div>
+        <div class="cloud"></div>
+        <div class="cloud"></div>
+    </div>
+    <div class="stars" id="stars"></div>
+
+    <div class="wrapper">
+        <div class="site-title">
+            <span class="mascot">🎮</span>
+            <h1>ゲームあそびば！</h1>
+            <p class="subtitle">すきなゲームをえらんであそぼう！</p>
+        </div>
+
+        <div class="games-section">
+            <h2>⭐ ゲームいちらん ⭐</h2>
+            <div class="games-grid">
+
+                <!-- ゲームをここに追加していく -->
+                <a class="game-card" href="gemini-code-1781317675712.html">
+                    <span class="icon">🩲</span>
+                    <div class="game-name">パンツクラフト</div>
+                    <div class="game-desc">糸をあつめて、すごいパンツをつくろう！</div>
+                </a>
+
+                <!-- 新しいゲームはここにコピーして追加！
+                <a class="game-card" href="ファイル名.html">
+                    <span class="icon">絵文字</span>
+                    <div class="game-name">ゲーム名</div>
+                    <div class="game-desc">ゲームの説明</div>
+                </a>
+                -->
+
+            </div>
+        </div>
+
+        <footer>
+            <p>🌟 たのしくあそんでね！ 🌟</p>
+        </footer>
+    </div>
+
+    <script>
+        // キラキラ星をランダムに配置
+        const starsContainer = document.getElementById('stars');
+        for (let i = 0; i < 30; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            const size = Math.random() * 5 + 3;
+            star.style.cssText = `
+                width: ${size}px;
+                height: ${size}px;
+                top: ${Math.random() * 100}%;
+                left: ${Math.random() * 100}%;
+                animation-duration: ${Math.random() * 2 + 1.5}s;
+                animation-delay: ${Math.random() * 3}s;
+            `;
+            starsContainer.appendChild(star);
+        }
+    </script>
+</body>
+</html>

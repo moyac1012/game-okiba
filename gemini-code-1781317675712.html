@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>パンツクラフト - CLOTH INFLATION</title>
+    <style>
+        body {
+            font-family: 'Impact', 'Arial Black', sans-serif;
+            background-color: #0b0c10;
+            color: #fff;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        h1 {
+            color: #ff00ff;
+            font-size: 3rem;
+            text-shadow: 0 0 15px #ff00ff, 3px 3px #00ffff;
+            margin-bottom: 5px;
+            animation: shake 0.05s infinite;
+        }
+        @keyframes shake {
+            0% { transform: translate(1px, 1px); }
+            50% { transform: translate(-1px, -1px); }
+            100% { transform: translate(1px, -1px); }
+        }
+        .audio-control {
+            margin-bottom: 15px;
+            background: #ff00ff;
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-weight: bold;
+            box-shadow: 0 0 15px #ff00ff;
+        }
+        .container {
+            display: flex;
+            gap: 20px;
+            max-width: 1100px;
+            width: 100%;
+        }
+        .panel {
+            background: #1f2833;
+            border: 2px solid #45f3ff;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 0 20px rgba(69, 243, 255, 0.2);
+            flex: 1;
+        }
+        .status-board {
+            background: #0b0c10;
+            border: 2px solid #ff00ff;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: inset 0 0 15px rgba(255,0,255,0.3);
+        }
+        .status-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.3rem;
+            margin: 8px 0;
+            border-bottom: 1px dashed #45f3ff;
+            padding-bottom: 4px;
+        }
+        .status-val {
+            font-weight: bold;
+            color: #66fcf1;
+            text-shadow: 0 0 5px #66fcf1;
+        }
+        button {
+            background: #ff0055;
+            color: #fff;
+            font-weight: bold;
+            border: none;
+            padding: 14px 24px;
+            font-size: 1.2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.05s;
+            width: 100%;
+            margin-bottom: 10px;
+            box-shadow: 0 4px #800033;
+            text-shadow: 1px 1px #000;
+        }
+        button:hover {
+            filter: brightness(1.2);
+        }
+        button:active {
+            transform: translateY(4px);
+            box-shadow: 0 0px #800033;
+        }
+        button:disabled {
+            background: #333;
+            color: #666;
+            box-shadow: none;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .craft-item {
+            border: 2px solid #45f3ff;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+            background: #0b0c10;
+        }
+        .craft-item h3 {
+            margin: 0 0 5px 0;
+            color: #ffea00;
+        }
+        .craft-item p {
+            margin: 0 0 8px 0;
+            font-size: 0.85rem;
+            color: #ccc;
+        }
+        .inventory-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 120px));
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .pants-icon {
+            border: 2px solid #ff00ff;
+            background: #1f2833;
+            border-radius: 8px;
+            padding: 8px;
+            text-align: center;
+            font-size: 0.75rem;
+            font-weight: bold;
+            box-shadow: 0 0 8px #ff00ff;
+        }
+        .pants-emoji {
+            font-size: 1.8rem;
+            display: block;
+            margin-bottom: 3px;
+        }
+        #log {
+            margin-top: 20px;
+            width: 100%;
+            max-width: 1100px;
+            height: 120px;
+            background: #000;
+            color: #00ff00;
+            border: 2px solid #00ff00;
+            padding: 10px;
+            border-radius: 8px;
+            font-family: monospace;
+            overflow-y: auto;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>⚠️ 爆速インフレ・パンツクラフト ⚠️</h1>
+    <p style="color: #ffea00; font-weight: bold;">布150枚同時錬成！限界を超えたスピードで神の衣を創り出せ！</p>
+
+    <div class="audio-control">
+        <label>
+            <input type="checkbox" id="bgm-toggle" onchange="toggleBGM()"> 🎸 超音割れBGMを強制起動
+        </label>
+    </div>
+
+    <div class="container">
+        <!-- 左パネル：ステータス＆採集 -->
+        <div class="panel">
+            <h2>📊 インフレ・ステータスボード</h2>
+            <div class="status-board">
+                <div class="status-row"><span>🧵 所持する糸:</span><span id="yarn-count" class="status-val">0</span></div>
+                <div class="status-row"><span>🧱 所持する布:</span><span id="cloth-count" class="status-val">0</span></div>
+                <div class="status-row"><span>⚙️ MULT (クリック倍率):</span><span id="mult-count" class="status-val">1x</span></div>
+                <div class="status-row"><span>🛡️ DEF (防衛力):</span><span id="def-count" class="status-val">0</span></div>
+                <div class="status-row"><span>⚡ SPD (逃走・クリティカル):</span><span id="spd-count" class="status-val">10</span></div>
+                <div class="status-row"><span>🍀 LUK (戦利品インフレ率):</span><span id="luk-count" class="status-val">5</span></div>
+            </div>
+
+            <h2>素材超加速採集 / 決戦バトル</h2>
+            <button onclick="gatherYarn()" style="background: #45f3ff; color:#000; box-shadow:0 4px #00a8b3; font-size: 1.4rem;">
+                糸を激しく紡ぐ (+<span id="yarn-per-click">30</span> 🧵)
+            </button>
+            <button onclick="craftCloth()" id="btn-cloth" style="background: #ffea00; color:#000; box-shadow:0 4px #b5a500;">
+                布を大増量錬成 (消費: 100 🧵 → 布 +150枚 🧱)
+            </button>
+            <button onclick="startBattle()" style="background: #ff0055; color: #fff; margin-top: 15px; font-size: 1.3rem;">
+                💥 超難易度：最凶洗濯機との決戦
+            </button>
+        </div>
+
+        <!-- 右パネル：クラフトレシピ -->
+        <div class="panel">
+            <h2>🛠️ 超インフレ調整・レシピ（必要：布）</h2>
+            <div id="recipe-container"></div>
+        </div>
+    </div>
+
+    <!-- 下パネル：インベントリ -->
+    <div class="panel" style="width: 100%; max-width: 1060px; margin-top: 20px;">
+        <h2>装着済みの限界突破パンツ</h2>
+        <div class="inventory-list" id="inventory"></div>
+    </div>
+
+    <div id="log">>> バランス大調整完了！糸100本から【布150枚】が爆誕するようになりました！効率よく集めましょう！</div>
+
+    <script>
+        let status = { yarn: 0, cloth: 0, mult: 1, def: 0, spd: 10, luk: 5 };
+        const baseYarnPerClick = 30;
+
+        const recipes = [
+            { id: 'normal', name: '量産型ナノパンツ', emoji: '🩲', costCloth: 15, effects: { def: 50, mult: 2, spd: 5, luk: 5 }, desc: 'ナノテクノロジー製。1クリックの糸が【2倍】になる！' },
+            { id: 'boxer', name: '重力加速ボクサー', emoji: '🩳', costCloth: 80, effects: { def: 300, mult: 5, spd: 20, luk: 10 }, desc: '重力を操る。1クリックの糸が【5倍】になり、SPDも超強化。' },
+            { id: 'tiger', name: '超獣神タイガーショーツ', emoji: '🐯', costCloth: 450, effects: { def: 1500, mult: 15, spd: 50, luk: 100 }, desc: '野生の証明。クリック効率【15倍】、LUKが爆発的に上昇。' },
+            { id: 'denim', name: '超次元ディザスターデニム', emoji: '👖', costCloth: 2500, effects: { def: 12000, mult: 50, spd: -20, luk: 50 }, desc: '歩くブラックホール。圧倒的なDEF+12000、クリック効率【50倍】。' },
+            { id: 'golden', name: '終焉の音割神黄金皇帝', emoji: '👑', costCloth: 15000, effects: { def: 99999, mult: 300, spd: 500, luk: 1000 }, desc: '全てを過去にする神の衣。クリック効率【300倍】、世界の終焉。' }
+        ];
+        let inventory = [];
+
+        // --- 音割れオーディオシステム ---
+        let audioCtx = null; let bgmInterval = null; let isBgmPlaying = false;
+        function initAudio() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+        function makeDistortionCurve(amount) {
+            let k = amount, n_samples = 44100, curve = new Float32Array(n_samples), deg = Math.PI / 180, i = 0, x;
+            for ( ; i < n_samples; ++i ) { x = (i * 2) / n_samples - 1; curve[i] = ( (3 + k) * x * 20 * deg ) / ( Math.PI + k * Math.abs(x) ); }
+            return curve;
+        }
+        function playOtowareSound(freq, type, duration, volume, distortionAmount) {
+            initAudio(); let osc = audioCtx.createOscillator(); let distortion = audioCtx.createWaveShaper(); let gain = audioCtx.createGain();
+            osc.connect(distortion); distortion.connect(gain); gain.connect(audioCtx.destination);
+            distortion.curve = makeDistortionCurve(distortionAmount); distortion.oversample = '4x';
+            osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(volume, audioCtx.currentTime); gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+            osc.start(); osc.stop(audioCtx.currentTime + duration);
+        }
+
+        function toggleBGM() {
+            const checkbox = document.getElementById('bgm-toggle');
+            if (checkbox.checked) {
+                isBgmPlaying = true; initAudio();
+                if (bgmInterval) clearInterval(bgmInterval);
+                bgmInterval = setInterval(() => {
+                    if (!isBgmPlaying) return;
+                    let r = [48, 51, 48, 53, 48, 56, 55];
+                    let note = r[Math.floor(Math.random() * r.length)];
+                    let freq = 440 * Math.pow(2, (note - 69) / 12);
+                    playOtowareSound(freq, 'sawtooth', 0.18, 0.9, 180);
+                }, 200);
+                log('🚨 超インフレ・ハイテンポ音割れBGM同期！！！ 🚨');
+            } else {
+                isBgmPlaying = false; clearInterval(bgmInterval); log('🔇 静寂...');
+            }
+        }
+
+        // --- ゲームコアロジック ---
+        function updateUI() {
+            let currentClickGain = baseYarnPerClick * status.mult;
+
+            document.getElementById('yarn-count').innerText = status.yarn;
+            document.getElementById('cloth-count').innerText = status.cloth;
+            document.getElementById('mult-count').innerText = status.mult + "x";
+            document.getElementById('def-count').innerText = status.def;
+            document.getElementById('spd-count').innerText = status.spd;
+            document.getElementById('luk-count').innerText = status.luk;
+            document.getElementById('yarn-per-click').innerText = currentClickGain;
+
+            document.getElementById('btn-cloth').disabled = status.yarn < 100;
+            recipes.forEach(recipe => {
+                const btn = document.getElementById(`btn-${recipe.id}`);
+                if (btn) btn.disabled = status.cloth < recipe.costCloth;
+            });
+        }
+
+        function log(message) {
+            const logDiv = document.getElementById('log'); logDiv.innerHTML += `<br>>> ${message}`; logDiv.scrollTop = logDiv.scrollHeight;
+        }
+
+        function gatherYarn() {
+            let gain = baseYarnPerClick * status.mult;
+            status.yarn += gain;
+            playOtowareSound(120 + Math.min(status.mult, 500), 'sawtooth', 0.05, 0.7, 90);
+            updateUI();
+        }
+
+        // 💥 ココを大調整！糸100で布150枚生成！
+        function craftCloth() {
+            if (status.yarn >= 100) {
+                status.yarn -= 100;
+                status.cloth += 150; // 10枚から150枚に大幅引き上げ
+                playOtowareSound(260, 'square', 0.12, 1.0, 110);
+                log('🧱 糸100本を超圧縮し、【布150枚】を一撃で超高速成形した！');
+                updateUI();
+            }
+        }
+
+        function craftPants(recipeId) {
+            const recipe = recipes.find(r => r.id === recipeId);
+            if (recipe && status.cloth >= recipe.costCloth) {
+                status.cloth -= recipe.costCloth;
+                
+                for (let key in recipe.effects) {
+                    status[key] += recipe.effects[key];
+                }
+                if (status.spd < 0) status.spd = 0;
+
+                inventory.push(recipe);
+                playOtowareSound(70, 'square', 0.6, 1.6, 280);
+                log(`⚡⚡ 【${recipe.name}】装備完了！クリック効率がさらにハネ上がった！ ⚡⚡`);
+                renderInventory(); updateUI();
+            }
+        }
+
+        function startBattle() {
+            playOtowareSound(500, 'square', 0.6, 2.2, 350);
+            
+            let enemyAtk = Math.floor(Math.random() * Math.random() * 45000) + 100;
+            log(`🔥 【警告】超時空脱水コア・黒洗濯機襲来！ (敵攻撃力: ${enemyAtk})`);
+
+            let avoidChance = Math.min(85, status.spd / 8); 
+            if (Math.random() * 100 < avoidChance) {
+                log(`⚡ クリティカル回避！！神がかったSPD(${status.spd})で脱水ビームを躱した！`);
+                let bonus = Math.floor(5000 * (1 + status.luk / 5));
+                status.yarn += bonus;
+                log(`💰 回避ボーナスインフレ報酬：糸+${bonus}！`);
+            } else if (status.def >= enemyAtk) {
+                let baseGift = 3000;
+                let bonus = Math.floor(baseGift * (1 + status.luk / 10));
+                status.yarn += bonus;
+                log(`🎉 勝利！！鉄壁のDEF(${status.def})で洗濯機を逆脱水した！ 豪快に 糸+${bonus} を獲得！`);
+            } else {
+                let penalty = Math.floor(status.yarn * 0.2) + 500;
+                status.yarn = Math.max(0, status.yarn - penalty);
+                log(`💀 敗北！！防御をブチ抜かれ、糸が ${penalty} 本吹き飛んだ！もっとパンツを重ね履きしろ！`);
+            }
+            updateUI();
+        }
+
+        function initRecipes() {
+            const container = document.getElementById('recipe-container');
+            recipes.forEach(recipe => {
+                let effText = Object.entries(recipe.effects)
+                    .map(([k, v]) => `${k.toUpperCase()} ${v > 0 ? '+' + v : v}`)
+                    .join(', ');
+
+                const item = document.createElement('div');
+                item.className = 'craft-item';
+                item.innerHTML = `
+                    <h3>${recipe.emoji} ${recipe.name}</h3>
+                    <p style="color: #ff00ff; font-weight: bold;">[ステータス補正] ${effText}</p>
+                    <p>${recipe.desc}</p>
+                    <button id="btn-${recipe.id}" onclick="craftPants('${recipe.id}')">クラフト (布 ${recipe.costCloth}枚)</button>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function renderInventory() {
+            const invContainer = document.getElementById('inventory'); invContainer.innerHTML = '';
+            inventory.forEach(item => {
+                const icon = document.createElement('div'); icon.className = 'pants-icon';
+                icon.innerHTML = `<span class="pants-emoji">${item.emoji}</span>${item.name}`;
+                invContainer.appendChild(icon);
+            });
+        }
+
+        initRecipes(); updateUI();
+    </script>
+</body>
+</html>
